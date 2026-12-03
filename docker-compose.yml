@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: semillitas-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-semillitas}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-semillitas_root}
+      MYSQL_USER: ${DB_USER:-semillitas}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-semillitas123}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: semillitas-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+    environment:
+      PORT: ${PORT:-8080}
+      DB_URL: jdbc:mysql://db:3306/${DB_NAME:-semillitas}?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Lima
+      DB_USER: ${DB_USER:-semillitas}
+      DB_PASSWORD: ${DB_PASSWORD:-semillitas123}
+      JWT_SECRET: ${JWT_SECRET:-semillitas_jwt_secret_local_dev_32chars_min!}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+      SEED_PASSWORD: ${SEED_PASSWORD:-semillitas123}
+
+volumes:
+  mysql_data:
