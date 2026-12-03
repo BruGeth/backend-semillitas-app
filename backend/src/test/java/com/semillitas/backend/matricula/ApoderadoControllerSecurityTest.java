@@ -164,4 +164,17 @@ class ApoderadoControllerSecurityTest {
         .andExpect(jsonPath("$.dni").value("44556677"))
         .andExpect(jsonPath("$.nombres").value("Lucía"));
   }
+
+  @Test
+  @DisplayName("Apoderado no registrado responde 404 sin convertirse en 401")
+  void apoderadoNoRegistradoResponde404() throws Exception {
+    String token = jwt.generar("12345678", "DIRECTORA");
+    when(apoderadoService.buscarPorDni("99887766"))
+        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Apoderado no registrado"));
+
+    mvc.perform(get("/api/matriculas/apoderados/99887766")
+            .header("Authorization", "Bearer " + token))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.error").value("Apoderado no registrado"));
+  }
 }
