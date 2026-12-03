@@ -16,6 +16,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
   boolean existsByDni(String dni);
 
+  List<Usuario> findByRolNombreAndActivoTrueOrderByApellidosAscNombresAsc(String rolNombre);
+
   @Query("select u from Usuario u where lower(u.apellidos) like lower(concat('%', :texto, '%'))")
   List<Usuario> buscarPorApellido(@Param("texto") String texto);
 }
