@@ -1,6 +1,8 @@
 spring:
   application:
     name: backend
+  jackson:
+    time-zone: America/Lima
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/semillitas?useSSL=false&serverTimezone=America/Lima}
     username: ${DB_USER:root}

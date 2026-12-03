@@ -2,6 +2,7 @@ package com.semillitas.backend.salud;
 
 import com.semillitas.backend.academico.AccesoAcademico;
 import com.semillitas.backend.auditoria.AuditoriaService;
+import com.semillitas.backend.common.RelojLima;
 import com.semillitas.backend.matricula.Nino;
 import com.semillitas.backend.salon.Salon;
 import com.semillitas.backend.salon.SalonRepository;
@@ -79,7 +80,7 @@ public class ControlSaludController {
   @GetMapping("/proximos")
   public List<ControlSalud> listarProximos(
       @RequestParam(defaultValue = "30") int dias, Principal principal) {
-    LocalDate hoy = LocalDate.now();
+    LocalDate hoy = RelojLima.hoy();
     LocalDate limite = hoy.plusDays(dias);
     return filtrarSegunRol(
         saludRepo.findByProximaFechaBetweenOrderByProximaFechaAsc(hoy, limite), principal);

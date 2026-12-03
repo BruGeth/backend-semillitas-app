@@ -1,9 +1,9 @@
 package com.semillitas.backend.matricula;
 
 import com.semillitas.backend.auditoria.AuditoriaService;
+import com.semillitas.backend.common.RelojLima;
 import com.semillitas.backend.usuario.Usuario;
 import com.semillitas.backend.usuario.UsuarioRepository;
-import java.time.Year;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -37,7 +37,7 @@ public class MatriculaService {
     n = ninos.save(n);
 
     Matricula m = new Matricula();
-    m.setNinoId(n.getId()); m.setAnio(Year.now().getValue());
+    m.setNinoId(n.getId()); m.setAnio(RelojLima.anioActual());
     m = matriculas.save(m);
     m.setCodigo("MAT-" + m.getAnio() + "-" + String.format("%05d", m.getId()));
     m = matriculas.save(m);

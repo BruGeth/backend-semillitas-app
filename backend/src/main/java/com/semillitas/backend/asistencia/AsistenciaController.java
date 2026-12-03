@@ -2,6 +2,7 @@ package com.semillitas.backend.asistencia;
 
 import com.semillitas.backend.academico.AccesoAcademico;
 import com.semillitas.backend.auditoria.AuditoriaService;
+import com.semillitas.backend.common.RelojLima;
 import com.semillitas.backend.matricula.Nino;
 import com.semillitas.backend.matricula.NinoRepository;
 import com.semillitas.backend.salon.Salon;
@@ -69,7 +70,7 @@ public class AsistenciaController {
     a.setNino(nino);
     a.setSalon(salon);
     a.setFecha(req.fecha());
-    a.setHora(req.hora() != null ? req.hora() : LocalTime.now());
+    a.setHora(req.hora() != null ? req.hora() : RelojLima.horaActual());
     a.setTurno(req.turno());
     a.setEstado(req.estado());
     a.setRegistradoPor(docente);
@@ -94,7 +95,7 @@ public class AsistenciaController {
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
       Principal principal) {
     acceso.exigirAccesoSalon(salonId, principal);
-    LocalDate target = fecha != null ? fecha : LocalDate.now();
+    LocalDate target = fecha != null ? fecha : RelojLima.hoy();
     return asistencias.findBySalonIdAndFecha(salonId, target);
   }
 
@@ -129,7 +130,7 @@ public class AsistenciaController {
   public ResponseEntity<AsistenciaDocente> obtenerMiAsistenciaHoy(Principal principal) {
     Usuario docente = usuarios.findByDni(principal.getName())
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado"));
-    return asistenciasDocente.findByDocenteIdAndFecha(docente.getId(), LocalDate.now())
+    return asistenciasDocente.findByDocenteIdAndFecha(docente.getId(), RelojLima.hoy())
         .map(ResponseEntity::ok)
         .orElseGet(() -> ResponseEntity.noContent().build());
   }

@@ -1,6 +1,7 @@
 package com.semillitas.backend.academico;
 
 import com.semillitas.backend.auditoria.AuditoriaService;
+import com.semillitas.backend.common.RelojLima;
 import com.semillitas.backend.matricula.Matricula;
 import com.semillitas.backend.matricula.MatriculaRepository;
 import com.semillitas.backend.matricula.Nino;
@@ -212,7 +213,7 @@ public class AcademicoController {
         }
       }
 
-      int edadNino = Period.between(nino.getFechaNacimiento(), LocalDate.now()).getYears();
+      int edadNino = Period.between(nino.getFechaNacimiento(), RelojLima.hoy()).getYears();
       if (edadNino < 3 || edadNino > 5 || edadNino != salonDestino.getEdad()) {
         throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST,
@@ -299,7 +300,7 @@ public class AcademicoController {
     ev.setDocente(docente);
     ev.setCalificacion(req.calificacion());
     ev.setConclusion(req.conclusion() != null ? req.conclusion().trim() : null);
-    ev.setFecha(LocalDate.now());
+    ev.setFecha(RelojLima.hoy());
 
     Evaluacion guardada = evaluaciones.save(ev);
 
@@ -342,7 +343,7 @@ public class AcademicoController {
     ev.setDocente(docente);
     ev.setCalificacion(req.calificacion());
     ev.setConclusion(req.conclusion() != null ? req.conclusion().trim() : null);
-    ev.setFecha(LocalDate.now());
+    ev.setFecha(RelojLima.hoy());
 
     Evaluacion guardada = evaluaciones.save(ev);
     auditoria.registrar(
