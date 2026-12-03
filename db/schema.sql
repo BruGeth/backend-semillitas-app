@@ -14,6 +14,7 @@ CREATE TABLE usuario (
   apellidos VARCHAR(80) NOT NULL,
   telefono VARCHAR(15) NULL,
   email VARCHAR(120) NULL,
+  direccion VARCHAR(200) NULL,
   seccion VARCHAR(10) NULL,                      -- solo docentes
   password_hash VARCHAR(100) NOT NULL,           -- BCrypt
   rol_id TINYINT UNSIGNED NOT NULL,

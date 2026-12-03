@@ -30,6 +30,9 @@ public class Usuario {
   @Column(length = 120)
   private String email;
 
+  @Column(length = 200)
+  private String direccion;
+
   @Column(length = 10)
   private String seccion;
 

@@ -12,7 +12,12 @@ import org.springframework.web.bind.annotation.*;
 public class MatriculaController {
 
   private final MatriculaService service;
-  public MatriculaController(MatriculaService service) { this.service = service; }
+  private final ApoderadoService apoderados;
+
+  public MatriculaController(MatriculaService service, ApoderadoService apoderados) {
+    this.service = service;
+    this.apoderados = apoderados;
+  }
 
   @PostMapping
   public ResponseEntity<?> preinscribir(@Valid @RequestBody PreinscripcionRequest req, Principal p) {
@@ -23,5 +28,16 @@ public class MatriculaController {
   @GetMapping("/ninos")
   public List<Nino> buscar(@RequestParam(defaultValue = "") String texto) {
     return service.buscarNinos(texto);
+  }
+
+  @GetMapping("/apoderados/{dni}")
+  public ApoderadoResponse buscarApoderado(@PathVariable String dni) {
+    return apoderados.buscarPorDni(dni);
+  }
+
+  @PostMapping("/apoderados")
+  public ResponseEntity<ApoderadoResponse> registrarApoderado(
+      @Valid @RequestBody RegistrarApoderadoRequest req, Principal p) {
+    return ResponseEntity.status(201).body(apoderados.registrar(req, p.getName()));
   }
 }
