@@ -1,5 +1,6 @@
 package com.semillitas.backend.academico;
 
+import com.semillitas.backend.common.RelojLima;
 import com.semillitas.backend.matricula.Nino;
 import com.semillitas.backend.usuario.Usuario;
 import jakarta.persistence.*;
@@ -40,5 +41,5 @@ public class Evaluacion {
   private String conclusion;
 
   @Column(nullable = false)
-  private LocalDate fecha = LocalDate.now();
+  private LocalDate fecha = RelojLima.hoy();
 }

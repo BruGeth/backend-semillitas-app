@@ -1,5 +1,6 @@
 package com.semillitas.backend.auditoria;
 
+import com.semillitas.backend.common.RelojLima;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.Getter;
@@ -18,5 +19,5 @@ public class Auditoria {
   @Column(nullable = false, length = 10) private String accion;
   @Column(name = "valor_anterior", columnDefinition = "TEXT") private String valorAnterior;
   @Column(name = "valor_nuevo", columnDefinition = "TEXT") private String valorNuevo;
-  @Column(nullable = false) private LocalDateTime fecha = LocalDateTime.now();
+  @Column(nullable = false) private LocalDateTime fecha = RelojLima.ahora();
 }

@@ -13,7 +13,11 @@ RUN mvn -B -DskipTests package && \
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN apk add --no-cache tzdata && \
+    cp /usr/share/zoneinfo/America/Lima /etc/localtime && \
+    echo "America/Lima" > /etc/timezone && \
+    addgroup -S appgroup && adduser -S appuser -G appgroup
+ENV TZ=America/Lima
 COPY --from=build /app/app.jar ./app.jar
 RUN chown appuser:appgroup /app/app.jar
 
@@ -23,4 +27,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD wget -qO- "http://localhost:${PORT:-8080}/actuator/health" >/dev/null || exit 1
 
-ENTRYPOINT ["sh", "-c", "exec java -Dserver.port=${PORT:-8080} -jar /app/app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java -Duser.timezone=America/Lima -Dserver.port=${PORT:-8080} -jar /app/app.jar"]
