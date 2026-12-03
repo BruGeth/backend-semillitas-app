@@ -1,10 +1,10 @@
 package com.semillitas.backend.asistencia;
 
+import com.semillitas.backend.academico.AccesoAcademico;
 import com.semillitas.backend.auditoria.AuditoriaService;
 import com.semillitas.backend.matricula.Nino;
 import com.semillitas.backend.matricula.NinoRepository;
 import com.semillitas.backend.salon.Salon;
-import com.semillitas.backend.salon.SalonRepository;
 import com.semillitas.backend.usuario.Usuario;
 import com.semillitas.backend.usuario.UsuarioRepository;
 import jakarta.validation.Valid;
@@ -25,38 +25,43 @@ public class AsistenciaController {
   private final AsistenciaRepository asistencias;
   private final AsistenciaDocenteRepository asistenciasDocente;
   private final NinoRepository ninos;
-  private final SalonRepository salones;
   private final UsuarioRepository usuarios;
+  private final AccesoAcademico acceso;
   private final AuditoriaService auditoria;
 
-  public AsistenciaController(AsistenciaRepository asistencias,
-                              AsistenciaDocenteRepository asistenciasDocente,
-                              NinoRepository ninos,
-                              SalonRepository salones,
-                              UsuarioRepository usuarios,
-                              AuditoriaService auditoria) {
+  public AsistenciaController(
+      AsistenciaRepository asistencias,
+      AsistenciaDocenteRepository asistenciasDocente,
+      NinoRepository ninos,
+      UsuarioRepository usuarios,
+      AccesoAcademico acceso,
+      AuditoriaService auditoria) {
     this.asistencias = asistencias;
     this.asistenciasDocente = asistenciasDocente;
     this.ninos = ninos;
-    this.salones = salones;
     this.usuarios = usuarios;
+    this.acceso = acceso;
     this.auditoria = auditoria;
   }
 
   @PostMapping("/ninos")
-  public ResponseEntity<Asistencia> registrarNino(@Valid @RequestBody RegistrarAsistenciaNinoRequest req,
-                                                  Principal principal) {
-    Usuario docente = usuarios.findByDni(principal.getName())
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado"));
+  public ResponseEntity<Asistencia> registrarNino(
+      @Valid @RequestBody RegistrarAsistenciaNinoRequest req, Principal principal) {
+    Usuario docente = acceso.usuarioActual(principal);
+    Salon salon = acceso.exigirAccesoSalon(req.salonId(), principal);
 
-    Nino nino = ninos.findById(req.ninoId())
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Niño no encontrado"));
+    Nino nino =
+        ninos
+            .findById(req.ninoId())
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Niño no encontrado"));
 
-    Salon salon = salones.findById(req.salonId())
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Salón no encontrado"));
+    if (nino.getSalonId() == null || !nino.getSalonId().equals(salon.getId())) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "El estudiante no pertenece al salón indicado");
+    }
 
-    Asistencia a = asistencias.findByNinoIdAndFecha(nino.getId(), req.fecha())
-        .orElseGet(Asistencia::new);
+    Asistencia a = asistencias.findByNinoIdAndFecha(nino.getId(), req.fecha()).orElseGet(Asistencia::new);
 
     String accion = a.getId() == null ? "INSERT" : "UPDATE";
     String estadoAnterior = a.getEstado();
@@ -71,22 +76,31 @@ public class AsistenciaController {
 
     Asistencia guardada = asistencias.save(a);
 
-    auditoria.registrar(docente.getDni(), "asistencia", guardada.getId(), accion,
-        estadoAnterior, "ninoId=" + nino.getId() + ";estado=" + guardada.getEstado());
+    auditoria.registrar(
+        docente.getDni(),
+        "asistencia",
+        guardada.getId(),
+        accion,
+        estadoAnterior,
+        "ninoId=" + nino.getId() + ";estado=" + guardada.getEstado());
 
-    return ResponseEntity.status(accion.equals("INSERT") ? HttpStatus.CREATED : HttpStatus.OK).body(guardada);
+    return ResponseEntity.status(accion.equals("INSERT") ? HttpStatus.CREATED : HttpStatus.OK)
+        .body(guardada);
   }
 
   @GetMapping("/salon/{salonId}")
   public List<Asistencia> listarPorSalonYFecha(
       @PathVariable Long salonId,
-      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+      Principal principal) {
+    acceso.exigirAccesoSalon(salonId, principal);
     LocalDate target = fecha != null ? fecha : LocalDate.now();
     return asistencias.findBySalonIdAndFecha(salonId, target);
   }
 
   @GetMapping("/nino/{ninoId}")
-  public List<Asistencia> historialPorNino(@PathVariable Long ninoId) {
+  public List<Asistencia> historialPorNino(@PathVariable Long ninoId, Principal principal) {
+    acceso.exigirAccesoNino(ninoId, principal);
     return asistencias.findByNinoIdOrderByFechaDesc(ninoId);
   }
 
