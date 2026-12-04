@@ -7,6 +7,7 @@ import com.semillitas.backend.matricula.MatriculaRepository;
 import com.semillitas.backend.matricula.Nino;
 import com.semillitas.backend.matricula.NinoRepository;
 import com.semillitas.backend.salon.Salon;
+import com.semillitas.backend.salon.SalonReglas;
 import com.semillitas.backend.salon.SalonRepository;
 import com.semillitas.backend.usuario.Usuario;
 import com.semillitas.backend.usuario.UsuarioRepository;
@@ -17,7 +18,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.security.Principal;
 import java.time.LocalDate;
-import java.time.Period;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -205,24 +205,10 @@ public class AcademicoController {
                   () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Salón no encontrado"));
 
       if (!salonDestino.getId().equals(salonAnteriorId)) {
-        long ocupados = ninos.countBySalonId(salonDestino.getId());
-        if (ocupados >= salonDestino.getCapacidad()) {
-          throw new ResponseStatusException(
-              HttpStatus.CONFLICT,
-              "El salón alcanzó su capacidad máxima (" + salonDestino.getCapacidad() + " alumnos)");
-        }
+        SalonReglas.validarCupoDisponible(salonDestino, ninos.countBySalonId(salonDestino.getId()));
       }
 
-      int edadNino = Period.between(nino.getFechaNacimiento(), RelojLima.hoy()).getYears();
-      if (edadNino < 3 || edadNino > 5 || edadNino != salonDestino.getEdad()) {
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST,
-            "La edad del estudiante ("
-                + edadNino
-                + " años) no coincide con el salón ("
-                + salonDestino.getEdad()
-                + " años)");
-      }
+      SalonReglas.validarEdadParaSalon(nino.getFechaNacimiento(), salonDestino);
 
       nino.setSalonId(salonDestino.getId());
     } else {

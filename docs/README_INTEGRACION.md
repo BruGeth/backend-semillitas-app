@@ -62,23 +62,34 @@ Cuando decidan conectarlo, el único cambio es reemplazar el cuerpo de `login()`
 
 ## 7. Módulos y Endpoints Implementados
 - **Auth**: `/api/auth/login` (Directora, Docente, Padre).
-- **Matrículas y Niños**: `/api/matriculas` (POST preinscribir), `/api/matriculas/ninos` (GET listar/buscar).
-- **Salones**: `/api/salones` (GET listar, GET por id, POST crear con capacidad y edad).
+- **Matrículas, Niños y Apoderados**:
+  - `POST /api/matriculas` (preinscribir con asignación opcional de `salonId` en una transacción).
+  - `GET /api/matriculas/ninos` (listar/buscar).
+  - `GET /api/matriculas/apoderados/{dni}` y `POST /api/matriculas/apoderados` (búsqueda y registro de apoderados `PADRE`).
+- **Salones**: `/api/salones` (`GET` listar, `GET` por id, `POST` crear con capacidad, edad y docente).
+- **Gestión Académica (`/api/academico/**`)**:
+  - `GET /api/academico/docentes`
+  - `GET /api/academico/salones/{salonId}/ninos`
+  - `GET /api/academico/ninos/{ninoId}`
+  - `PATCH /api/academico/ninos/{ninoId}/asignacion` (salón y estado con validación de edad 3–5 años y cupo)
+  - `GET/POST /api/academico/evaluaciones`, `PUT /api/academico/evaluaciones/{id}`
+- **Portal Familiar (`/api/familia/**`)**:
+  - `GET /api/familia/hijos`, `GET /api/familia/hijos/{ninoId}/asistencias`, `GET /api/familia/hijos/{ninoId}/evaluaciones`
 - **Asistencia (RF-006)**:
-  - `/api/asistencias/ninos` (POST registrar/actualizar por salón y turno).
-  - `/api/asistencias/salon/{salonId}` (GET listar asistencia diaria por salón).
-  - `/api/asistencias/nino/{ninoId}` (GET historial por niño).
-  - `/api/asistencias/docente` (POST marcar entrada/salida docente).
-  - `/api/asistencias/docente/hoy` (GET consultar asistencia de hoy).
+  - `/api/asistencias/ninos` (`POST` registrar/actualizar por salón y turno, hora oficial `America/Lima`).
+  - `/api/asistencias/salon/{salonId}` (`GET` listar asistencia diaria por salón).
+  - `/api/asistencias/nino/{ninoId}` (`GET` historial por niño).
+  - `/api/asistencias/docente` (`POST` marcar entrada/salida docente).
+  - `/api/asistencias/docente/hoy` (`GET` consultar asistencia de hoy).
 - **Control de Salud (RF-011)**:
-  - `/api/salud` (POST registrar peso, talla, alerta, próxima fecha).
-  - `/api/salud/nino/{ninoId}` (GET historial del niño).
-  - `/api/salud/alertas` (GET controles con alerta activa).
-  - `/api/salud/proximos` (GET controles programados en próximos días).
-- **Auditoría (RNF-007)**: `/api/auditoria` (GET últimos 50 eventos).
+  - `/api/salud` (`POST` registrar peso, talla, alerta, próxima fecha).
+  - `/api/salud/nino/{ninoId}` (`GET` historial del niño).
+  - `/api/salud/alertas` (`GET` controles con alerta activa).
+  - `/api/salud/proximos` (`GET` controles programados en próximos días).
+- **Auditoría (RNF-007)**: `/api/auditoria` (`GET` últimos 50 eventos).
 - **Actuator**: `/actuator/health`, `/actuator/metrics`.
 
-## 8. Pendiente / límites (sé honesto en la sustentación)
-- Evaluaciones, import/export y documentos de matrícula tienen tabla en el esquema físico v2 y pueden extenderse de forma análoga.
-- Anti fuerza bruta es en memoria (se reinicia al reiniciar y no escala a varias instancias).
-- Replicación: es propuesta documental (primario + réplica de lectura).
+## 8. Límites conocidos
+- Documentos adjuntos de matrícula tienen tabla en el esquema físico v2 (`documento_matricula`), fuera del alcance de carga binaria actual.
+- Anti fuerza bruta es en memoria (se reinicia al reiniciar la instancia y no escala horizontalmente sin store distribuido).
+- Replicación: propuesta documental (primario + réplica de lectura).
